@@ -105,7 +105,7 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
-@app.post("/users/", response_model=schemas.User, status_code=status.HTTP_21_CREATED)
+@app.post("/users/", response_model=schemas.User, status_code=status.HTTP_201_CREATED)
 def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     """
     Crea un nuevo usuario en la base de datos (Registro Público).
@@ -150,3 +150,44 @@ def read_user(
             detail="Usuario no encontrado en la base de datos."
         )
     return db_user
+
+@app.put("/users/{user_id}", response_model=schemas.User)
+def update_user(
+    user_id: int,
+    user_update: schemas.UserUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    # Endpoint para editar un usuario (requiere token JWT)
+    db_user = crud.get_user(db, user_id=user_id)
+    if db_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado para actualizar."
+        )
+    
+    if user_update.email and user_update.email != db_user.email:
+        email_check = crud.get_user_by_email(db, email=user_update.email)
+        if email_check:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El correo electrónico ya está registrado por otro usuario."
+            )
+            
+    return crud.update_user(db=db, user_id=user_id, user_update=user_update)
+
+@app.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    # Endpoint para eliminar un usuario (requiere token JWT)
+    db_user = crud.get_user(db, user_id=user_id)
+    if db_user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuario no encontrado para eliminar."
+        )
+    crud.delete_user(db=db, user_id=user_id)
+    return None

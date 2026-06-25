@@ -102,4 +102,4 @@ FastAPI genera automáticamente un panel Swagger interactivo.
      "token_type": "bearer"
    }
    ```
-4. **Acceso a Rutas Protegidas:** Haz clic en el botón de **"Authorize"** en la parte superior derecha de Swagger, copia tu token e insértalo. A partir de allí, podrás realizar peticiones exitosas a `GET /users/` y `GET /users/{user_id}`.
+4. **Acceso a Rutas Protegidas:** Haz clic en el botón de **"Authorize"** en la parte superior derecha de Swagger, copia tu token e insértalo. A partir de allí, podrás realizar peticiones exitosas a `GET /users/` y `GET /users/{user_id}`, así como peticiones `PUT /users/{user_id}` (editar datos o clave de usuario) y `DELETE /users/{user_id}` (quitar/eliminar usuario) con protección de autenticación.

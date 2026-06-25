@@ -12,6 +12,13 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str
 
+# Esquema para actualizar campos de un usuario (todos opcionales)
+class UserUpdate(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    age: Optional[int] = None
+    password: Optional[str] = None
+
 # Esquema de salida para respuesta de la API (excluye contraseña por seguridad)
 class User(UserBase):
     id: int
